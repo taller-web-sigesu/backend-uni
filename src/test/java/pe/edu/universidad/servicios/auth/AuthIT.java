@@ -178,6 +178,20 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    void limiteDeIntentosUsaLaIpReenviadaPorElProxy() {
+        Account student = data.user("ESTUDIANTE", null);
+        Map<String, String> forwarded = Map.of("X-Forwarded-For", "198.51.100.77");
+        for (int i = 0; i < 5; i++) {
+            Response failed = api.send("POST", "/api/v1/auth/login", null,
+                    Map.of("correo", student.correo(), "contrasena", "Incorrecta123"), forwarded);
+            assertThat(failed.status()).isEqualTo(401);
+        }
+        Response blocked = api.send("POST", "/api/v1/auth/login", null,
+                Map.of("correo", student.correo(), "contrasena", student.password()), forwarded);
+        assertThat(blocked.status()).isEqualTo(429);
+    }
+
+    @Test
     void primerIngresoSoloPermiteCambioRenovacionYLogout() {
         Account student = data.user("ESTUDIANTE", null, true);
         Response login = api.login(student.correo(), student.password());

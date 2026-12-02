@@ -20,6 +20,9 @@ spring:
 server:
   address: 0.0.0.0
   port: ${SERVER_PORT:8080}
+  # Render y otros proxies reenvían la IP del cliente en X-Forwarded-For.
+  # Sin esto, el rate limit de login usa la IP interna del proxy.
+  forward-headers-strategy: framework
   tomcat:
     # Lee el resto de un archivo rechazado por tamaño para poder responder el 400 sin cortar la conexión.
     max-swallow-size: 16MB
